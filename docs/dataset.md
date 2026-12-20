@@ -22,9 +22,9 @@ dataset/
 
 | Columns | Meaning |
 | --- | --- |
-| `sample_id` | Stable id: `<session_id>-<6-digit row index>` |
+| `sample_id` | Stable id: `<session_id>-<6-digit running index>`. Indices are never reused, so gaps appear after an undo |
 | `session_id` | One continuous recording, e.g. `20261220-1530-desk-lamp`. Splits are made per session |
-| `timestamp_ms` | Milliseconds since the start of the session (monotonic clock of the recorder) |
+| `timestamp_ms` | Milliseconds since the start of the recorder run (monotonic clock; restarts when a session is resumed) |
 | `label` | One of the classes above |
 | `handedness`, `hand_score` | `Left`/`Right` of the physical hand and the model's confidence (raw, non-mirrored frame) |
 | `frame_width`, `frame_height` | Size of the frame the landmarks were detected in (needed to undo aspect distortion) |
@@ -45,6 +45,27 @@ Landmark order follows MediaPipe: 0 wrist, 1-4 thumb, 5-8 index, 9-12 middle, 13
 4. Negate x for left hands, so left hands look like right hands.
 
 The wrist ends up at zero and the middle finger MCP has unit length. A hand where these two points coincide is rejected.
+
+## Collecting samples
+
+```powershell
+python scripts/download_model.py                       # once
+python training/collect_dataset.py --name desk-lamp    # new session, e.g. 20261220-153000-desk-lamp
+python training/collect_dataset.py --session <id>      # continue an existing session
+```
+
+| Key | Action |
+| --- | --- |
+| `1`-`6` | Choose the gesture (recording stops) |
+| `SPACE` | Start / stop recording a burst |
+| `z` | Undo the last burst of this run |
+| `q` / `Esc` | Quit |
+
+- One hand is recorded per sample. A sample is saved at most every `--interval-ms` (default 100) and only if the handedness
+  score is at least `--min-score` (default 0.8). Hands that cannot be normalized are skipped.
+- Every sample is written and flushed immediately, so a crash loses nothing. An empty new session file is deleted on exit.
+- The HUD shows `count/target` per class (`--target`, default 300). The target is a guide, not a limit.
+- Start a **new session** for every change of place, lighting, camera position or person.
 
 ## Rules
 
