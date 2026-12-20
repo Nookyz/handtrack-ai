@@ -21,3 +21,7 @@ pythonpath = ["."]
 
 [tool.setuptools]
 py-modules = []
+
+[tool.ruff]
+indent-width = 2
+line-length = 160
