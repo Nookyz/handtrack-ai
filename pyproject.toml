@@ -1,0 +1,23 @@
+[project]
+name = "gesturevision"
+version = "0.0.1"
+description = "Real-time hand gesture recognition with low-latency streaming"
+requires-python = ">=3.10,<3.15"
+dependencies = [
+    "numpy",
+    "opencv-python",
+    "mediapipe",
+]
+
+[project.optional-dependencies]
+# PyTorch is installed separately (see README) to pick the right CPU/CUDA build.
+ml = ["pandas", "scikit-learn"]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "backend/tests"]
+markers = ["hardware: needs a real camera/GPU (deselect with -m 'not hardware')"]
+pythonpath = ["."]
+
+[tool.setuptools]
+py-modules = []

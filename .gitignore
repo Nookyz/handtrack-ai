@@ -1,0 +1,28 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Data and models (keep out of Git)
+dataset/raw/*
+dataset/processed/*
+models/*
+!dataset/raw/.gitkeep
+!dataset/processed/.gitkeep
+!models/.gitkeep
+*.pt
+*.pth
+*.task
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Misc
+.env
+.idea/
+.vscode/
+docs/environment-report.md
