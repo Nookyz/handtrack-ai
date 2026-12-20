@@ -514,9 +514,35 @@ Any AI coding agent working in this repository must follow these rules.
 -   Mock camera and streaming dependencies in unit tests.
 -   Keep hardware integration tests separate and mark them
     appropriately.
--   Add linting/formatting tools when the project setup is established.
+-   Format and lint code as described in "Code style and formatting"
+    below.
 -   Never silently swallow exceptions; log useful context without
     exposing secrets.
+
+### Code style and formatting
+
+-   Indentation is **2 spaces** in every language (Python, TypeScript,
+    C/C++, YAML, JSON, Markdown). Tabs are used only in Makefiles. This
+    deliberately differs from the PEP 8 default of 4 spaces.
+-   Maximum line length is **160 characters**.
+-   Files use UTF-8 encoding, LF line endings and a final newline.
+-   `.editorconfig` and `.clang-format` in the repository root are the
+    source of truth. Do not override indentation or line length per file
+    or per editor, and do not rely on editor auto-detection.
+-   Python: format and lint with Ruff (`ruff format`, `ruff check`).
+    `pyproject.toml` sets `indent-width = 2` and `line-length = 160`.
+    Do not use Black: it does not support 2-space indentation.
+-   C/C++ (if added): format with `clang-format` using the repository
+    `.clang-format` (LLVM base style, attached braces, left-aligned
+    pointers, case-sensitive include sorting).
+-   TypeScript/React: when the frontend is created, configure Prettier
+    with `tabWidth: 2` and `printWidth: 160`, and keep it consistent
+    with `.editorconfig`.
+-   Run the formatter and linter on the files you changed before
+    finishing a task. Do not reformat unrelated files; a formatting-only
+    change belongs in its own commit.
+-   Keep Python naming conventional: `snake_case` for functions and
+    variables, `PascalCase` for classes, `UPPER_CASE` for constants.
 
 ------------------------------------------------------------------------
 
@@ -552,3 +578,28 @@ Start with **Phase 0 --- Environment and project skeleton** only.
 Do not assume Linux-specific GStreamer elements are available on
 Windows. Select the camera source and installation instructions based on
 the actual development OS.
+
+------------------------------------------------------------------------
+
+## 8. Git commits
+
+-   Conventional Commits: `type(scope): subject`; scope is optional for
+    `docs`.
+-   Types: feat, fix, docs, refactor, test, build, chore, ci, perf.
+-   Scopes: backend, vision, streaming, training, frontend, scripts,
+    infra.
+-   Subject: English, imperative mood, lowercase, no period, up to 72
+    characters.
+-   One logical change per commit.
+-   Body (optional): explain why, not what.
+-   Never commit secrets, `.env`, large raw datasets, personally
+    identifying recordings, model weights or generated files (including
+    `docs/environment-report.md`). See `.gitignore`.
+
+Examples:
+
+``` text
+feat(vision): add hand landmarker wrapper
+fix(streaming): drop stale frames in the inference queue
+docs: describe phase 0 setup on windows
+```
