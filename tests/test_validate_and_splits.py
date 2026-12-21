@@ -19,8 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def _hand(seed: int, handedness: str = "Right") -> HandDetection:
   rng = np.random.default_rng(seed)
-  return HandDetection(handedness, 0.95, rng.uniform(0.2, 0.8, (21, 3)).astype(np.float32),
-                       rng.uniform(-0.1, 0.1, (21, 3)).astype(np.float32))
+  return HandDetection(handedness, 0.95, rng.uniform(0.2, 0.8, (21, 3)).astype(np.float32), rng.uniform(-0.1, 0.1, (21, 3)).astype(np.float32))
 
 
 def _session(directory: Path, session: str, per_label: int = 3, labels=LABELS, seed: int = 0) -> Path:
@@ -64,12 +63,21 @@ def test_bad_header_is_reported_and_file_skipped(tmp_path):
   assert "bad_header" in _codes(validate_files([bad]), ERROR)
 
 
-@pytest.mark.parametrize("column,value,code", [
-  ("label", "wave", "unknown_label"), ("handedness", "Middle", "bad_handedness"), ("hand_score", "1.7", "bad_score"),
-  ("frame_width", "0", "bad_frame_or_time"), ("lm5_x", "nan", "bad_landmarks"), ("lm5_x", "abc", "bad_landmarks"),
-  ("wlm3_y", "inf", "bad_world_landmarks"), ("sample_id", "zzz", "bad_sample_id"), ("session_id", "other", "session_mismatch"),
-  ("timestamp_ms", "", "missing_value"),
-])
+@pytest.mark.parametrize(
+  "column,value,code",
+  [
+    ("label", "wave", "unknown_label"),
+    ("handedness", "Middle", "bad_handedness"),
+    ("hand_score", "1.7", "bad_score"),
+    ("frame_width", "0", "bad_frame_or_time"),
+    ("lm5_x", "nan", "bad_landmarks"),
+    ("lm5_x", "abc", "bad_landmarks"),
+    ("wlm3_y", "inf", "bad_world_landmarks"),
+    ("sample_id", "zzz", "bad_sample_id"),
+    ("session_id", "other", "session_mismatch"),
+    ("timestamp_ms", "", "missing_value"),
+  ],
+)
 def test_corrupted_row_is_detected(tmp_path, column, value, code):
   path = _session(tmp_path, "s0", per_label=1)
   _rewrite(path, lambda rows: rows[0].update({column: value}))
@@ -84,6 +92,7 @@ def test_degenerate_hand_is_unnormalizable(tmp_path):
   def flatten(rows):
     for col in raw_columns()[8:71]:
       rows[0][col] = "0.5"
+
   _rewrite(path, flatten)
   assert "unnormalizable" in _codes(validate_files([path]), ERROR)
 

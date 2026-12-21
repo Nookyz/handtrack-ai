@@ -6,6 +6,7 @@ Usage:
     python training/build_dataset.py --val-sessions <id> --test-sessions <id>
 Writes dataset/processed/features.csv and dataset/processed/splits.json. Refuses to run if validation finds errors.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -47,8 +48,7 @@ def main() -> int:
 
   counts = {session: dict(per_label) for session, per_label in report.clean_counts.items()}
   try:
-    split = split_sessions(list(counts), args.val_fraction, args.test_fraction, args.seed,
-                           _csv_list(args.val_sessions), _csv_list(args.test_sessions))
+    split = split_sessions(list(counts), args.val_fraction, args.test_fraction, args.seed, _csv_list(args.val_sessions), _csv_list(args.test_sessions))
   except ValueError as exc:
     print(f"\nBuild aborted: {exc}", file=sys.stderr)
     return 1

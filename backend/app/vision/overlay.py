@@ -1,4 +1,5 @@
 """Drawing helpers for hand landmarks (OpenCV)."""
+
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -24,5 +25,4 @@ def draw_hands(frame: np.ndarray, hands: Sequence[HandDetection]) -> None:
     for x, y in pts:
       cv2.circle(frame, (int(x), int(y)), 4, _POINT, -1, cv2.LINE_AA)
     x0, y0 = int(pts[:, 0].min()), int(pts[:, 1].min())
-    cv2.putText(frame, f"{hand.handedness} {hand.score:.2f}", (max(x0, 0), max(y0 - 10, 15)),
-                cv2.FONT_HERSHEY_SIMPLEX, 0.6, color, 2, cv2.LINE_AA)
+    cv2.putText(frame, f"{hand.handedness} {hand.score:.2f}", (max(x0, 0), max(y0 - 10, 15)), cv2.FONT_HERSHEY_SIMPLEX, 0.6, color, 2, cv2.LINE_AA)

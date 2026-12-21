@@ -3,6 +3,7 @@
 Independent of the camera, GStreamer, FastAPI and the classifier: it takes a BGR
 frame (numpy array) and returns plain data.
 """
+
 from __future__ import annotations
 
 import logging
@@ -19,11 +20,26 @@ NUM_LANDMARKS = 21
 
 # Standard MediaPipe hand skeleton (21 connections).
 HAND_CONNECTIONS: tuple[tuple[int, int], ...] = (
-  (0, 1), (1, 2), (2, 3), (3, 4),  # thumb
-  (0, 5), (5, 6), (6, 7), (7, 8),  # index
-  (5, 9), (9, 10), (10, 11), (11, 12),  # middle
-  (9, 13), (13, 14), (14, 15), (15, 16),  # ring
-  (13, 17), (17, 18), (18, 19), (19, 20),  # pinky
+  (0, 1),
+  (1, 2),
+  (2, 3),
+  (3, 4),  # thumb
+  (0, 5),
+  (5, 6),
+  (6, 7),
+  (7, 8),  # index
+  (5, 9),
+  (9, 10),
+  (10, 11),
+  (11, 12),  # middle
+  (9, 13),
+  (13, 14),
+  (14, 15),
+  (15, 16),  # ring
+  (13, 17),
+  (17, 18),
+  (18, 19),
+  (19, 20),  # pinky
   (0, 17),  # palm edge
 )
 
@@ -67,8 +83,7 @@ def convert_result(result: Any) -> list[HandDetection]:
   for i, lms in enumerate(result.hand_landmarks):
     world = result.hand_world_landmarks[i] if i < len(result.hand_world_landmarks) else []
     if len(lms) != NUM_LANDMARKS or len(world) != NUM_LANDMARKS:
-      log.warning("Skipping hand %d: expected %d landmarks, got %d image / %d world",
-                  i, NUM_LANDMARKS, len(lms), len(world))
+      log.warning("Skipping hand %d: expected %d landmarks, got %d image / %d world", i, NUM_LANDMARKS, len(lms), len(world))
       continue
     cats = result.handedness[i] if i < len(result.handedness) else []
     label, score = (cats[0].category_name, float(cats[0].score)) if cats else ("unknown", 0.0)
@@ -79,10 +94,14 @@ def convert_result(result: Any) -> list[HandDetection]:
 class HandTracker:
   """Hand Landmarker in VIDEO mode (synchronous, tracks between frames)."""
 
-  def __init__(self, model_path: str | Path, num_hands: int = 1,
-               min_detection_confidence: float = 0.5,
-               min_presence_confidence: float = 0.5,
-               min_tracking_confidence: float = 0.5) -> None:
+  def __init__(
+    self,
+    model_path: str | Path,
+    num_hands: int = 1,
+    min_detection_confidence: float = 0.5,
+    min_presence_confidence: float = 0.5,
+    min_tracking_confidence: float = 0.5,
+  ) -> None:
     path = Path(model_path)
     if not path.is_file():
       raise FileNotFoundError(f"Hand Landmarker model not found: {path}. Run: python scripts/download_model.py")

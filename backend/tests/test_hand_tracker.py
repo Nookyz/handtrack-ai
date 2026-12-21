@@ -60,8 +60,12 @@ def test_mediapipe_options_accept_our_arguments():
   mp = pytest.importorskip("mediapipe")
   opts = mp.tasks.vision.HandLandmarkerOptions(
     base_options=mp.tasks.BaseOptions(model_asset_path="x.task"),
-    running_mode=mp.tasks.vision.RunningMode.VIDEO, num_hands=2,
-    min_hand_detection_confidence=0.5, min_hand_presence_confidence=0.5, min_tracking_confidence=0.5)
+    running_mode=mp.tasks.vision.RunningMode.VIDEO,
+    num_hands=2,
+    min_hand_detection_confidence=0.5,
+    min_hand_presence_confidence=0.5,
+    min_tracking_confidence=0.5,
+  )
   assert opts.num_hands == 2
 
 
@@ -87,5 +91,6 @@ def test_two_hands_get_different_colors():
   frame = np.zeros((120, 160, 3), dtype=np.uint8)
   left, right = (convert_result(_result())[0],) * 2
   from dataclasses import replace
+
   draw_hands(frame, [replace(left, handedness="Left"), replace(right, handedness="Right")])
   assert frame.any()

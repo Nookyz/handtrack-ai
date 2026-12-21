@@ -4,6 +4,7 @@ Raw data:       dataset/raw/<session_id>.csv      one row per sample, raw MediaP
 Processed data: dataset/processed/features.csv    one row per sample, normalized feature vector.
 See docs/dataset.md.
 """
+
 from __future__ import annotations
 
 import re
@@ -62,14 +63,18 @@ def _flat(values: np.ndarray) -> list[float]:
   return [round(float(v), 6) for v in np.asarray(values).reshape(-1)]
 
 
-def detection_to_row(hand: HandDetection, label: str, session_id: str, sample_id: str, timestamp_ms: int,
-                     frame_size: tuple[int, int]) -> dict[str, Any]:
+def detection_to_row(hand: HandDetection, label: str, session_id: str, sample_id: str, timestamp_ms: int, frame_size: tuple[int, int]) -> dict[str, Any]:
   """Build one raw dataset row from a detected hand."""
   validate_label(label)
   row: dict[str, Any] = {
-    "sample_id": sample_id, "session_id": session_id, "timestamp_ms": int(timestamp_ms), "label": label,
-    "handedness": hand.handedness, "hand_score": round(float(hand.score), 4),
-    "frame_width": int(frame_size[0]), "frame_height": int(frame_size[1]),
+    "sample_id": sample_id,
+    "session_id": session_id,
+    "timestamp_ms": int(timestamp_ms),
+    "label": label,
+    "handedness": hand.handedness,
+    "hand_score": round(float(hand.score), 4),
+    "frame_width": int(frame_size[0]),
+    "frame_height": int(frame_size[1]),
   }
   row.update(zip(_landmark_columns("lm"), _flat(hand.landmarks)))
   row.update(zip(_landmark_columns("wlm"), _flat(hand.world_landmarks)))
@@ -88,7 +93,6 @@ def feature_row(raw_row: Mapping[str, Any], mirror_left: bool = True) -> dict[st
   validate_label(label)
   frame_size = (int(raw_row["frame_width"]), int(raw_row["frame_height"]))
   features = normalize_landmarks(landmarks_from_row(raw_row), frame_size, str(raw_row["handedness"]), mirror_left)
-  row: dict[str, Any] = {"sample_id": raw_row["sample_id"], "session_id": raw_row["session_id"], "label": label,
-                         "label_id": LABEL_TO_ID[label]}
+  row: dict[str, Any] = {"sample_id": raw_row["sample_id"], "session_id": raw_row["session_id"], "label": label, "label_id": LABEL_TO_ID[label]}
   row.update({f"f{i}": round(float(v), 6) for i, v in enumerate(features)})
   return row

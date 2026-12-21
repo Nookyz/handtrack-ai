@@ -5,6 +5,7 @@ Usage:
     python training/validate_dataset.py path/to/a.csv ...  # specific files
 Exit code 1 if any error is found. Warnings do not fail the check.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -163,8 +164,13 @@ def validate_files(paths: list[Path], min_per_class: int = 100) -> Report:
           if key in seen_content:
             other_label, other_file, other_line = seen_content[key]
             if other_label != row["label"]:
-              add(ERROR, name, line, "conflicting_labels",
-                  f"identical landmarks labeled {other_label!r} in {other_file} line {other_line} and {row['label']!r} here")
+              add(
+                ERROR,
+                name,
+                line,
+                "conflicting_labels",
+                f"identical landmarks labeled {other_label!r} in {other_file} line {other_line} and {row['label']!r} here",
+              )
               has_error = True
             else:
               add(WARNING, name, line, "duplicate_landmarks", f"identical landmarks as {other_file} line {other_line}")
@@ -181,8 +187,7 @@ def validate_files(paths: list[Path], min_per_class: int = 100) -> Report:
     elif n < min_per_class:
       add(WARNING, "-", None, "few_samples", f"{label!r} has only {n} valid samples (recommended at least {min_per_class})")
   if len(report.clean_counts) < 3:
-    add(WARNING, "-", None, "few_sessions",
-        f"{len(report.clean_counts)} session(s) with valid samples; a train/val/test split by session needs at least 3")
+    add(WARNING, "-", None, "few_sessions", f"{len(report.clean_counts)} session(s) with valid samples; a train/val/test split by session needs at least 3")
   return report
 
 
@@ -208,8 +213,7 @@ def format_report(report: Report, max_examples: int = 3) -> str:
       lines.append(f"  {where}  {it.message}")
     if len(items) > max_examples:
       lines.append(f"  ... and {len(items) - max_examples} more")
-  lines.append(f"\nRESULT: {len(report.errors)} error(s), {len(report.warnings)} warning(s). "
-               + ("Fix the errors above." if report.errors else "No errors."))
+  lines.append(f"\nRESULT: {len(report.errors)} error(s), {len(report.warnings)} warning(s). " + ("Fix the errors above." if report.errors else "No errors."))
   return "\n".join(lines)
 
 

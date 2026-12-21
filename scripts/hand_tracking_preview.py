@@ -10,6 +10,7 @@ Usage:
     python scripts/hand_tracking_preview.py --num-hands 1 --backend msmf --no-mirror
 Keys: q or Esc to quit.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -24,10 +25,11 @@ import cv2
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from webcam_preview import add_camera_arguments, open_camera  # noqa: E402  (same folder)
+
 from backend.app.capture.camera import CameraCapture  # noqa: E402
 from backend.app.vision.hand_tracker import HandTracker  # noqa: E402
 from backend.app.vision.overlay import draw_hands  # noqa: E402
-from webcam_preview import add_camera_arguments, open_camera  # noqa: E402  (same folder)
 
 log = logging.getLogger("hand_tracking_preview")
 
@@ -44,14 +46,18 @@ def main() -> int:
   logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
   try:
-    tracker = HandTracker(args.model, num_hands=args.num_hands, min_detection_confidence=args.min_confidence,
-                          min_presence_confidence=args.min_confidence, min_tracking_confidence=args.min_confidence)
+    tracker = HandTracker(
+      args.model,
+      num_hands=args.num_hands,
+      min_detection_confidence=args.min_confidence,
+      min_presence_confidence=args.min_confidence,
+      min_tracking_confidence=args.min_confidence,
+    )
   except FileNotFoundError as exc:
     log.error("%s", exc)
     return 1
   try:
-    cap = open_camera(args.index, args.backend, args.width, args.height, args.fps,
-                      None if args.fourcc.lower() == "auto" else args.fourcc, args.exposure)
+    cap = open_camera(args.index, args.backend, args.width, args.height, args.fps, None if args.fourcc.lower() == "auto" else args.fourcc, args.exposure)
   except (RuntimeError, ValueError) as exc:
     log.error("%s", exc)
     tracker.close()
@@ -92,8 +98,16 @@ def main() -> int:
       loop_times.append(time.perf_counter())
       proc_fps = (len(loop_times) - 1) / (loop_times[-1] - loop_times[0]) if len(loop_times) > 1 else 0.0
       status = f"{len(hands)} hand(s)" if hands else "no hand"
-      cv2.putText(view, f"cam {capture.capture_fps:.1f} | proc {proc_fps:.1f} FPS | infer {sum(infer_ms) / len(infer_ms):.1f} ms",
-                  (10, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2, cv2.LINE_AA)
+      cv2.putText(
+        view,
+        f"cam {capture.capture_fps:.1f} | proc {proc_fps:.1f} FPS | infer {sum(infer_ms) / len(infer_ms):.1f} ms",
+        (10, 25),
+        cv2.FONT_HERSHEY_SIMPLEX,
+        0.6,
+        (0, 255, 0),
+        2,
+        cv2.LINE_AA,
+      )
       cv2.putText(view, f"{status} | dropped {dropped}", (10, 50), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2, cv2.LINE_AA)
       cv2.imshow("GestureVision - hand tracking (q to quit)", view)
       if cv2.waitKey(1) & 0xFF in (ord("q"), 27):

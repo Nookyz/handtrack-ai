@@ -2,6 +2,7 @@
 
 The SAME code must be used for dataset building, training and real-time inference.
 """
+
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -16,8 +17,7 @@ FEATURE_DIM = NUM_LANDMARKS * 3  # 63
 _MIN_SCALE = 1e-6
 
 
-def normalize_landmarks(landmarks: np.ndarray, frame_size: tuple[int, int], handedness: str | None = None,
-                        mirror_left: bool = True) -> np.ndarray:
+def normalize_landmarks(landmarks: np.ndarray, frame_size: tuple[int, int], handedness: str | None = None, mirror_left: bool = True) -> np.ndarray:
   """Turn image landmarks into a position-, size- and hand-side-independent feature vector.
 
   Steps:

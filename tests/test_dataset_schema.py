@@ -6,8 +6,17 @@ import pytest
 
 from backend.app.vision.hand_tracker import HandDetection
 from backend.app.vision.preprocessing import FEATURE_DIM, normalize_landmarks
-from training.dataset_schema import (LABEL_TO_ID, LABELS, detection_to_row, feature_row, landmarks_from_row, make_sample_id,
-                                     processed_columns, raw_columns, validate_label)
+from training.dataset_schema import (
+  LABEL_TO_ID,
+  LABELS,
+  detection_to_row,
+  feature_row,
+  landmarks_from_row,
+  make_sample_id,
+  processed_columns,
+  raw_columns,
+  validate_label,
+)
 
 EXAMPLE = Path(__file__).resolve().parents[1] / "dataset" / "examples" / "raw_example.csv"
 

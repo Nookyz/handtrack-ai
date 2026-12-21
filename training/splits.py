@@ -3,6 +3,7 @@
 Neighbouring frames of one recording are almost identical; splitting them randomly would leak
 training data into the test set and inflate the metrics.
 """
+
 from __future__ import annotations
 
 import random
@@ -13,8 +14,14 @@ from training.dataset_schema import LABELS
 SPLIT_NAMES = ("train", "val", "test")
 
 
-def split_sessions(sessions: Sequence[str], val_fraction: float = 0.2, test_fraction: float = 0.2, seed: int = 42,
-                   val_sessions: Collection[str] | None = None, test_sessions: Collection[str] | None = None) -> dict[str, list[str]]:
+def split_sessions(
+  sessions: Sequence[str],
+  val_fraction: float = 0.2,
+  test_fraction: float = 0.2,
+  seed: int = 42,
+  val_sessions: Collection[str] | None = None,
+  test_sessions: Collection[str] | None = None,
+) -> dict[str, list[str]]:
   """Assign whole sessions to train/val/test. Deterministic for a given seed and session list.
 
   Pass both `val_sessions` and `test_sessions` to choose the split by hand; the remaining sessions become train.
@@ -49,7 +56,7 @@ def split_sessions(sessions: Sequence[str], val_fraction: float = 0.2, test_frac
       n_test -= 1
   order = unique.copy()
   random.Random(seed).shuffle(order)
-  return {"train": sorted(order[n_test + n_val:]), "val": sorted(order[n_test:n_test + n_val]), "test": sorted(order[:n_test])}
+  return {"train": sorted(order[n_test + n_val :]), "val": sorted(order[n_test : n_test + n_val]), "test": sorted(order[:n_test])}
 
 
 def class_coverage(split: Mapping[str, Sequence[str]], counts: Mapping[str, Mapping[str, int]]) -> dict[str, list[str]]:

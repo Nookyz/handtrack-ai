@@ -1,4 +1,5 @@
 """Threaded camera capture that keeps only the newest frame (latest-frame policy)."""
+
 from __future__ import annotations
 
 import logging

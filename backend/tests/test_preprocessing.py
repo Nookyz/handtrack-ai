@@ -37,8 +37,7 @@ def test_scale_invariant():
   px = _hand_px()
   wrist = px[WRIST]
   bigger = (px - wrist) * 1.7 + wrist
-  np.testing.assert_allclose(normalize_landmarks(_to_norm(px, FRAME), FRAME),
-                             normalize_landmarks(_to_norm(bigger, FRAME), FRAME), atol=1e-5)
+  np.testing.assert_allclose(normalize_landmarks(_to_norm(px, FRAME), FRAME), normalize_landmarks(_to_norm(bigger, FRAME), FRAME), atol=1e-5)
 
 
 def test_same_hand_in_different_frame_sizes_gives_same_features():

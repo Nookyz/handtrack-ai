@@ -7,6 +7,7 @@ Usage:
     python scripts/webcam_preview.py --exposure -6        # experimental manual exposure
 Keys: q or Esc to quit.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -37,8 +38,7 @@ def fourcc_text(code: int) -> str:
   return "".join(chr((code >> (8 * i)) & 0xFF) for i in range(4))
 
 
-def open_camera(index: int, backend: str, width: int, height: int, fps: int,
-                fourcc: str | None = "MJPG", exposure: float | None = None) -> cv2.VideoCapture:
+def open_camera(index: int, backend: str, width: int, height: int, fps: int, fourcc: str | None = "MJPG", exposure: float | None = None) -> cv2.VideoCapture:
   """Open a camera and request a mode. The driver may ignore requests; check the logged values."""
   cap = cv2.VideoCapture(index, backend_id(backend))
   if not cap.isOpened():
@@ -53,12 +53,19 @@ def open_camera(index: int, backend: str, width: int, height: int, fps: int,
   if exposure is not None:
     cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 0.25)  # DirectShow/V4L convention: 0.25 = manual
     cap.set(cv2.CAP_PROP_EXPOSURE, exposure)
-  log.info("Requested %s %dx%d@%d, driver reports %s %dx%d@%.1f", fourcc or "auto", width, height, fps,
-           fourcc_text(int(cap.get(cv2.CAP_PROP_FOURCC))), int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)),
-           int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT)), cap.get(cv2.CAP_PROP_FPS))
+  log.info(
+    "Requested %s %dx%d@%d, driver reports %s %dx%d@%.1f",
+    fourcc or "auto",
+    width,
+    height,
+    fps,
+    fourcc_text(int(cap.get(cv2.CAP_PROP_FOURCC))),
+    int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)),
+    int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT)),
+    cap.get(cv2.CAP_PROP_FPS),
+  )
   if exposure is not None:
-    log.info("Exposure requested %.1f, driver reports %.1f (auto_exposure=%.2f)", exposure,
-             cap.get(cv2.CAP_PROP_EXPOSURE), cap.get(cv2.CAP_PROP_AUTO_EXPOSURE))
+    log.info("Exposure requested %.1f, driver reports %.1f (auto_exposure=%.2f)", exposure, cap.get(cv2.CAP_PROP_EXPOSURE), cap.get(cv2.CAP_PROP_AUTO_EXPOSURE))
   return cap
 
 
@@ -81,8 +88,7 @@ def main() -> int:
   logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
   try:
-    cap = open_camera(args.index, args.backend, args.width, args.height, args.fps,
-                      None if args.fourcc.lower() == "auto" else args.fourcc, args.exposure)
+    cap = open_camera(args.index, args.backend, args.width, args.height, args.fps, None if args.fourcc.lower() == "auto" else args.fourcc, args.exposure)
   except (RuntimeError, ValueError) as exc:
     log.error("%s Try --backend msmf, another --index, or close other apps using the camera.", exc)
     return 1
