@@ -17,6 +17,11 @@ models/*
 *.pth
 *.task
 
+# Build artifacts
+dist/
+build/
+*.egg-info/
+
 # Frontend
 frontend/node_modules/
 frontend/dist/
