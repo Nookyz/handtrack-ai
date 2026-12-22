@@ -12,14 +12,8 @@ SIZE = (640, 480)
 
 def _hand(seed: int = 0, degenerate: bool = False) -> HandDetection:
     rng = np.random.default_rng(seed)
-    lm = (
-        np.full((21, 3), 0.5, dtype=np.float32)
-        if degenerate
-        else rng.uniform(0.2, 0.8, (21, 3)).astype(np.float32)
-    )
-    return HandDetection(
-        "Right", 0.95, lm, rng.uniform(-0.1, 0.1, (21, 3)).astype(np.float32)
-    )
+    lm = np.full((21, 3), 0.5, dtype=np.float32) if degenerate else rng.uniform(0.2, 0.8, (21, 3)).astype(np.float32)
+    return HandDetection("Right", 0.95, lm, rng.uniform(-0.1, 0.1, (21, 3)).astype(np.float32))
 
 
 def _rows(path):
@@ -32,9 +26,7 @@ def test_new_file_has_header_and_rows_are_flushed_immediately(tmp_path):
     w = SessionWriter(path, "s1")
     assert w.add_detection(_hand(), "fist", 10, SIZE) == "s1-000000"
     assert w.add_detection(_hand(1), "peace", 43, SIZE) == "s1-000001"
-    rows = _rows(
-        path
-    )  # read while the writer is still open: nothing is lost on a crash
+    rows = _rows(path)  # read while the writer is still open: nothing is lost on a crash
     assert [r["label"] for r in rows] == ["fist", "peace"]
     assert w.counts["fist"] == 1 and w.counts["peace"] == 1 and w.total == 2
     w.close()
@@ -47,9 +39,7 @@ def test_invalid_label_and_degenerate_hand_write_nothing(tmp_path):
         with pytest.raises(ValueError, match="degenerate"):
             w.add_detection(_hand(degenerate=True), "fist", 0, SIZE)
         assert w.total == 0
-        assert (
-            w.add_detection(_hand(), "fist", 0, SIZE) == "s-000000"
-        )  # index was not consumed
+        assert w.add_detection(_hand(), "fist", 0, SIZE) == "s-000000"  # index was not consumed
     assert len(_rows(tmp_path / "s.csv")) == 1
 
 
@@ -76,9 +66,7 @@ def test_undo_removes_only_the_last_burst_and_never_reuses_ids(tmp_path):
         assert w.undo_last_burst() == 2
         assert w.counts["peace"] == 0 and w.counts["fist"] == 2
         assert [r["sample_id"] for r in _rows(path)] == ["s-000000", "s-000001"]
-        assert (
-            w.add_detection(_hand(4), "rock", 4, SIZE) == "s-000004"
-        )  # the file keeps working after the rewrite
+        assert w.add_detection(_hand(4), "rock", 4, SIZE) == "s-000004"  # the file keeps working after the rewrite
         assert w.undo_last_burst() == 1
         assert w.undo_last_burst() == 2
         assert w.undo_last_burst() == 0

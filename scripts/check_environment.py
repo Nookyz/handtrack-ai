@@ -122,11 +122,7 @@ def check_python_packages() -> list[Result]:
         import torch
 
         cuda = torch.cuda.is_available()
-        detail = (
-            f"available, {torch.cuda.get_device_name(0)}, CUDA {torch.version.cuda}"
-            if cuda
-            else "not available (CPU-only torch or no driver)"
-        )
+        detail = f"available, {torch.cuda.get_device_name(0)}, CUDA {torch.version.cuda}" if cuda else "not available (CPU-only torch or no driver)"
         res.append(
             Result(
                 OK if cuda else WARN,
@@ -216,11 +212,7 @@ def check_gstreamer() -> list[Result]:
                 OK if available[el] else WARN,
                 f"gst:{el} (NVENC)",
                 "plugin found" if available[el] else "missing",
-                (
-                    ""
-                    if available[el]
-                    else "Optional. Plugin presence does not prove NVENC works; verify in Phase 3."
-                ),
+                ("" if available[el] else "Optional. Plugin presence does not prove NVENC works; verify in Phase 3."),
             )
         )
     return res
@@ -250,9 +242,7 @@ def check_camera(max_index: int = 3) -> list[Result]:
                     ok, frame = cap.read()
                     if ok and frame is not None:
                         h, w = frame.shape[:2]
-                        found.append(
-                            Result(OK, f"Camera {idx} [{name}]", f"frame {w}x{h}")
-                        )
+                        found.append(Result(OK, f"Camera {idx} [{name}]", f"frame {w}x{h}"))
             finally:
                 cap.release()
     if not found:
@@ -277,21 +267,12 @@ def render(sections: dict[str, list[Result]]) -> tuple[str, bool]:
             if r.hint and r.status in (WARN, FAIL):
                 lines.append(f"         -> {r.hint}")
             failed |= r.status == FAIL
-    lines.append(
-        "\nRESULT: "
-        + (
-            "FAILED - fix the [FAIL] items above."
-            if failed
-            else "required checks passed."
-        )
-    )
+    lines.append("\nRESULT: " + ("FAILED - fix the [FAIL] items above." if failed else "required checks passed."))
     return "\n".join(lines), failed
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
-    )
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--skip-camera", action="store_true", help="skip webcam probing")
     ap.add_argument(
         "--write-report",

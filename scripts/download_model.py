@@ -14,15 +14,11 @@ DEFAULT = Path(__file__).resolve().parents[1] / "models" / "hand_landmarker.task
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--output", type=Path, default=DEFAULT)
-    ap.add_argument(
-        "--force", action="store_true", help="re-download if the file exists"
-    )
+    ap.add_argument("--force", action="store_true", help="re-download if the file exists")
     args = ap.parse_args()
 
     if args.output.exists() and not args.force:
-        print(
-            f"Already exists: {args.output} ({args.output.stat().st_size} bytes). Use --force to replace."
-        )
+        print(f"Already exists: {args.output} ({args.output.stat().st_size} bytes). Use --force to replace.")
         return 0
     args.output.parent.mkdir(parents=True, exist_ok=True)
     tmp = args.output.with_suffix(".part")
@@ -32,9 +28,7 @@ def main() -> int:
             while chunk := resp.read(1 << 16):
                 f.write(chunk)
         if tmp.stat().st_size < 1_000_000:
-            raise RuntimeError(
-                f"Downloaded file is suspiciously small ({tmp.stat().st_size} bytes)."
-            )
+            raise RuntimeError(f"Downloaded file is suspiciously small ({tmp.stat().st_size} bytes).")
         tmp.replace(args.output)
     except Exception as exc:  # noqa: BLE001
         tmp.unlink(missing_ok=True)

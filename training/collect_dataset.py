@@ -28,12 +28,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from webcam_preview import add_camera_arguments, open_camera  # noqa: E402
+
 from backend.app.capture.camera import CameraCapture  # noqa: E402
 from backend.app.vision.hand_tracker import HandTracker  # noqa: E402
 from backend.app.vision.overlay import draw_hands  # noqa: E402
 from training.dataset_schema import LABELS, validate_session_id  # noqa: E402
 from training.session_writer import SessionWriter  # noqa: E402
-from webcam_preview import add_camera_arguments, open_camera  # noqa: E402
 
 log = logging.getLogger("collect_dataset")
 GREEN, RED, YELLOW, WHITE = (0, 220, 0), (0, 0, 255), (0, 220, 255), (255, 255, 255)
@@ -46,9 +47,7 @@ def default_session_id(name: str | None) -> str:
     return session_id
 
 
-def put(
-    frame, text: str, org: tuple[int, int], color=WHITE, scale: float = 0.55
-) -> None:
+def put(frame, text: str, org: tuple[int, int], color=WHITE, scale: float = 0.55) -> None:
     cv2.putText(
         frame,
         text,
@@ -62,17 +61,11 @@ def put(
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
-    )
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     add_camera_arguments(ap)
-    ap.add_argument(
-        "--session", help="full session id; continues the file if it exists"
-    )
+    ap.add_argument("--session", help="full session id; continues the file if it exists")
     ap.add_argument("--name", help="suffix for a new session id (e.g. desk-lamp)")
-    ap.add_argument(
-        "--model", type=Path, default=ROOT / "models" / "hand_landmarker.task"
-    )
+    ap.add_argument("--model", type=Path, default=ROOT / "models" / "hand_landmarker.task")
     ap.add_argument("--output-dir", type=Path, default=ROOT / "dataset" / "raw")
     ap.add_argument(
         "--target",
@@ -169,16 +162,11 @@ def main() -> int:
                 continue
             raw, last_seq = item
             height, width = raw.shape[:2]
-            hands = tracker.detect(
-                raw
-            )  # raw frame: handedness is only correct for a non-mirrored image
+            hands = tracker.detect(raw)  # raw frame: handedness is only correct for a non-mirrored image
 
             if recording and label and hands:
                 now = time.monotonic()
-                if (
-                    hands[0].score >= args.min_score
-                    and (now - last_saved) * 1000 >= args.interval_ms
-                ):
+                if hands[0].score >= args.min_score and (now - last_saved) * 1000 >= args.interval_ms:
                     try:
                         writer.add_detection(
                             hands[0],
@@ -198,11 +186,7 @@ def main() -> int:
             draw_hands(view, hands)
 
             loop_times.append(time.perf_counter())
-            fps = (
-                (len(loop_times) - 1) / (loop_times[-1] - loop_times[0])
-                if len(loop_times) > 1
-                else 0.0
-            )
+            fps = (len(loop_times) - 1) / (loop_times[-1] - loop_times[0]) if len(loop_times) > 1 else 0.0
             state = "REC" if recording else "paused"
             put(
                 view,
@@ -213,11 +197,7 @@ def main() -> int:
             put(view, message, (10, 50), WHITE)
             for i, name in enumerate(LABELS):
                 done = writer.counts[name]
-                color = (
-                    GREEN
-                    if done >= args.target
-                    else (YELLOW if name == label else WHITE)
-                )
+                color = GREEN if done >= args.target else (YELLOW if name == label else WHITE)
                 put(
                     view,
                     f"{i + 1} {name}: {done}/{args.target}",
@@ -247,9 +227,7 @@ def main() -> int:
                     message = f"Recording {label}..."
             elif key == ord("z"):
                 recording = False
-                message = (
-                    f"Removed the last recording ({writer.undo_last_burst()} samples)"
-                )
+                message = f"Removed the last recording ({writer.undo_last_burst()} samples)"
     finally:
         capture.stop()
         tracker.close()

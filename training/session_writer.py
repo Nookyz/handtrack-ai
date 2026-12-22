@@ -46,25 +46,19 @@ class SessionWriter:
         with open(self._path, newline="", encoding="utf-8") as f:
             reader = csv.DictReader(f)
             if reader.fieldnames != raw_columns():
-                raise ValueError(
-                    f"{self._path} has a different column layout than the current schema; use another session id"
-                )
+                raise ValueError(f"{self._path} has a different column layout than the current schema; use another session id")
             for row in reader:
                 try:
                     index = int(row["sample_id"].rsplit("-", 1)[1])
                 except (IndexError, ValueError) as exc:
-                    raise ValueError(
-                        f"{self._path}: malformed sample_id {row['sample_id']!r}"
-                    ) from exc
+                    raise ValueError(f"{self._path}: malformed sample_id {row['sample_id']!r}") from exc
                 self._next_index = max(self._next_index, index + 1)
                 if row["label"] in self.counts:
                     self.counts[row["label"]] += 1
 
     def _open_append(self, write_header: bool) -> None:
         self._file = open(self._path, "a", newline="", encoding="utf-8")
-        self._writer = csv.DictWriter(
-            self._file, fieldnames=raw_columns(), lineterminator="\n"
-        )
+        self._writer = csv.DictWriter(self._file, fieldnames=raw_columns(), lineterminator="\n")
         if write_header:
             self._writer.writeheader()
             self._file.flush()
@@ -85,13 +79,9 @@ class SessionWriter:
         frame_size: tuple[int, int],
     ) -> str:
         """Validate and append one sample. Raises ValueError (nothing is written) for a bad label or unusable hand."""
-        normalize_landmarks(
-            hand.landmarks, frame_size, hand.handedness
-        )  # rejects degenerate or malformed hands
+        normalize_landmarks(hand.landmarks, frame_size, hand.handedness)  # rejects degenerate or malformed hands
         sample_id = make_sample_id(self.session_id, self._next_index)
-        row = detection_to_row(
-            hand, label, self.session_id, sample_id, timestamp_ms, frame_size
-        )
+        row = detection_to_row(hand, label, self.session_id, sample_id, timestamp_ms, frame_size)
         self._writer.writerow(row)
         self._file.flush()
         self._next_index += 1
@@ -136,9 +126,7 @@ class SessionWriter:
         if not self._file.closed:
             self._file.close()
         if self._created and self.total == 0:
-            self._path.unlink(
-                missing_ok=True
-            )  # do not leave empty session files behind
+            self._path.unlink(missing_ok=True)  # do not leave empty session files behind
 
     def __enter__(self) -> "SessionWriter":
         return self
