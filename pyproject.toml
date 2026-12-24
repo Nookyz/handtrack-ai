@@ -12,7 +12,7 @@ dependencies = [
 [project.optional-dependencies]
 # PyTorch is installed separately (see README) to pick the right CPU/CUDA build.
 ml = ["pandas", "scikit-learn"]
-dev = ["pytest", "ruff>=0.17,<0.18", "black"]
+dev = ["pytest", "ruff>=0.17.8,<0.18", "black"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "backend/tests"]
