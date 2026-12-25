@@ -1,12 +1,12 @@
 # GestureVision
 
 Real-time hand gesture recognition with low-latency video streaming and a browser dashboard.
-See `AGENTS.md` for the full roadmap. **Current status: Phase 0 (environment + skeleton).**
+See `docs/roadmap.md` for the roadmap and `docs/architecture.md` for the target design. **Current status: Phase 3 (GStreamer and codec experiments).**
 
 ## Setup (Windows 10/11)
 
-### 1. Python 3.10–3.12
-Install from python.org (tick "Add python.exe to PATH"). Python 3.13 is not supported yet by some wheels.
+### 1. Python 3.12–3.14
+Install from python.org (tick "Add python.exe to PATH"). CI tests 3.12 (Linux) and 3.14 (Windows).
 
 ```powershell
 python -m venv .venv

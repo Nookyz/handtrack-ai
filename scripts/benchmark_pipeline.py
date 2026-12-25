@@ -37,13 +37,17 @@ class Encoder:
   codec: str  # "h264" or "h265"
   hardware: bool
   raw_format: str
-  options: str  # {kbps} and {gop} are substituted
+  options: str  # {kbps}, {gop} and {vbv} (buffer size in kbit) are substituted
 
 
 # Comparable intent: constant bitrate, no B-frames, low latency, one key frame every 2 seconds.
+# x265enc has no CBR mode: `bitrate` alone is only an average target and can overshoot, so VBV limits are set explicitly
+# (600 ms buffer, the default of x264enc).
 ENCODERS: dict[str, Encoder] = {
   "x264enc": Encoder("h264", False, "I420", "bitrate={kbps} speed-preset=veryfast tune=zerolatency key-int-max={gop} bframes=0"),
-  "x265enc": Encoder("h265", False, "I420", "bitrate={kbps} speed-preset=veryfast tune=zerolatency key-int-max={gop}"),
+  "x265enc": Encoder(
+    "h265", False, "I420", "bitrate={kbps} speed-preset=veryfast tune=zerolatency key-int-max={gop} option-string=vbv-maxrate={kbps}:vbv-bufsize={vbv}"
+  ),
   "nvh264enc": Encoder("h264", True, "NV12", "bitrate={kbps} rc-mode=cbr preset=p4 tune=ultra-low-latency zerolatency=true gop-size={gop} bframes=0"),
   "nvh265enc": Encoder("h265", True, "NV12", "bitrate={kbps} rc-mode=cbr preset=p4 tune=ultra-low-latency zerolatency=true gop-size={gop} bframes=0"),
 }
@@ -88,7 +92,7 @@ def encode_pipeline(name: str, clip: Clip, kbps: int, output: Path, realtime: bo
   head = ["filesrc", location(clip.path), "!", "rawvideoparse", "format=i420", f"width={clip.width}", f"height={clip.height}", f"framerate={clip.fps}/1"]
   pace = ["!", "identity", "sync=true"] if realtime else []
   convert = ["!", "videoconvert", "!", f"video/x-raw,format={enc.raw_format}"]
-  encoder = ["!", name, "name=enc", *enc.options.format(kbps=kbps, gop=clip.fps * 2).split()]
+  encoder = ["!", name, "name=enc", *enc.options.format(kbps=kbps, gop=clip.fps * 2, vbv=kbps * 6 // 10).split()]
   tail = ["!", f"{enc.codec}parse", "!", f"video/x-{enc.codec},stream-format=byte-stream", "!", "filesink", location(output)]
   return head + pace + convert + encoder + tail
 
@@ -255,7 +259,7 @@ def format_report(results: list[dict], info: dict[str, str], skipped: list[str])
     "",
     "## Method",
     "",
-    "- Same raw I420 clip for every encoder. CBR, no B-frames, low-latency settings, key frame every 2 s (see `ENCODERS`).",
+    "- Same raw I420 clip for every encoder. CBR (x265: average bitrate with a VBV limit), no B-frames, low-latency settings, key frame every 2 s (see `ENCODERS`).",
     "- Max FPS: between the first and last encoded frame of an unpaced run; includes reading and color conversion.",
     "- Latency: GStreamer `latency(flags=element)` tracer on the encoder while the clip is played in real time.",
     "- CPU %: CPU time of the gst-launch process / wall time / logical cores (includes start-up).",

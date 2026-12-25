@@ -51,6 +51,12 @@ def test_encode_pipeline_contents(name, tmp_path):
   assert not any("{" in part for part in paced)
 
 
+def test_x265_bitrate_is_limited_by_vbv(tmp_path):
+  clip = bench.Clip(tmp_path / "in.yuv", 640, 480, 30)
+  pipeline = bench.encode_pipeline("x265enc", clip, 5000, tmp_path / "out", realtime=False)
+  assert "option-string=vbv-maxrate=5000:vbv-bufsize=3000" in pipeline
+
+
 def test_report_marks_missing_values():
   text = bench.format_report([{"encoder": "x264enc", "fps": None, "psnr": 40.123}], {"GPU": "n/a"}, ["nvh264enc: element not installed"])
   assert "40.12" in text and "n/a" in text and "Not measured" in text
