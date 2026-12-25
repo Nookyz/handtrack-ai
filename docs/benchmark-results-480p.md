@@ -22,6 +22,9 @@
 | nvh265enc | hardware | 2500 | 2530.1 | 46.60 | 1353.2 | 3.2 | 4.3 | 0.2 | 6.0 | 3.9 |
 | nvh265enc | hardware | 5000 | 4953.1 | 48.70 | 1538.2 | 2.7 | 4.8 | 0.2 | 13.5 | 3.5 |
 
+> **Known issue:** the x265enc rows were measured without a VBV limit, so 5000 kbps overshot to 7715 kbps. Do not compare that row with the others.
+> The script now sets the limit; rerun the benchmark to replace this report.
+
 ## Method
 
 - Same raw I420 clip for every encoder. CBR, no B-frames, low-latency settings, key frame every 2 s (see `ENCODERS`).
