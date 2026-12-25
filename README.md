@@ -1,7 +1,7 @@
 # GestureVision
 
 Real-time hand gesture recognition with low-latency video streaming and a browser dashboard.
-See `AGENTS.md` for the full roadmap. **Current status: Phase 0 (environment + skeleton).**
+See `docs/roadmap.md` for the roadmap and `docs/architecture.md` for the target design. **Current status: Phase 3 (GStreamer and codec experiments).**
 
 ## Setup (Windows 10/11)
 
