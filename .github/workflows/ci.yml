@@ -28,7 +28,7 @@ jobs:
           cache-dependency-path: pyproject.toml
       # Keep this version range in sync with the `dev` extra in pyproject.toml.
       - name: Install ruff
-        run: pip install "ruff>=0.17,<0.18"
+        run: pip install "ruff>=0.17.8,<0.18"
       - name: Lint
         run: ruff check .
       - name: Check formatting
